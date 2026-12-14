@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Virtual Environment
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Flask
+instance/
+.pytest_cache/
+.mypy_cache/
+
+# Model artifacts (optional - uncomment if you don't want to track)
+# *.pkl
+# *.joblib

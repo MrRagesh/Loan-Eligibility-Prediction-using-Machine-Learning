@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan eligibility check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Loan eligibility check</h1>
+      <p class="lede">Enter the applicant's details. A machine learning model trained on 100,000 sample applications estimates whether the loan would be approved.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <form id="loan-form" class="form" novalidate autocomplete="off">
+
+      <div class="examples" role="group" aria-label="Fill with an example">
+        <span class="examples-label">Try an example</span>
+        <button type="button" class="chip" data-preset="strong">Strong application</button>
+        <button type="button" class="chip" data-preset="borderline">Borderline</button>
+        <button type="button" class="chip" data-preset="risky">High risk</button>
+        <button type="button" class="chip chip-quiet" id="clear-btn">Clear form</button>
+      </div>
+
+      <fieldset>
+        <legend>About the applicant</legend>
+        <div class="grid">
+          <label class="field"><span>Age</span>
+            <input type="number" name="age" min="18" max="75" step="1" inputmode="numeric" required>
+            <small class="err" data-err="age"></small></label>
+
+          <label class="field"><span>Gender</span>
+            <select name="gender" required>
+              <option value="" disabled selected>Select</option>
+              <option value="0">Female</option><option value="1">Male</option>
+            </select><small class="err" data-err="gender"></small></label>
+
+          <label class="field"><span>Marital status</span>
+            <select name="married" required>
+              <option value="" disabled selected>Select</option>
+              <option value="0">Single</option><option value="1">Married</option>
+            </select><small class="err" data-err="married"></small></label>
+
+          <label class="field"><span>Dependents</span>
+            <input type="number" name="dependents" min="0" max="10" step="1" inputmode="numeric" required>
+            <small class="err" data-err="dependents"></small></label>
+
+          <label class="field"><span>Education</span>
+            <select name="education" required>
+              <option value="" disabled selected>Select</option>
+              <option value="0">Below 12th</option><option value="1">Graduate</option>
+              <option value="2">Postgraduate</option><option value="3">Professional or PhD</option>
+            </select><small class="err" data-err="education"></small></label>
+
+          <label class="field"><span>Employment type</span>
+            <select name="self_employed" required>
+              <option value="" disabled selected>Select</option>
+              <option value="0">Salaried</option><option value="1">Self-employed</option>
+            </select><small class="err" data-err="self_employed"></small></label>
+
+          <label class="field"><span>Work experience (years)</span>
+            <input type="number" name="employment_years" min="0" max="50" step="0.1" inputmode="decimal" required>
+            <small class="err" data-err="employment_years"></small></label>
+
+          <label class="field"><span>Area</span>
+            <select name="area_type" required>
+              <option value="" disabled selected>Select</option>
+              <option value="0">Rural</option><option value="1">Semi-urban</option><option value="2">Urban</option>
+            </select><small class="err" data-err="area_type"></small></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Income and assets</legend>
+        <div class="grid">
+          <label class="field"><span>Applicant monthly income (₹)</span>
+            <input type="number" name="applicant_income" min="0" step="1" inputmode="numeric" data-money required>
+            <small class="hint" data-hint="applicant_income"></small><small class="err" data-err="applicant_income"></small></label>
+
+          <label class="field"><span>Co-applicant monthly income (₹)</span>
+            <input type="number" name="coapplicant_income" min="0" step="1" inputmode="numeric" data-money required placeholder="0 if none">
+            <small class="hint" data-hint="coapplicant_income"></small><small class="err" data-err="coapplicant_income"></small></label>
+
+          <label class="field"><span>Savings balance (₹)</span>
+            <input type="number" name="savings_balance" min="0" step="1" inputmode="numeric" data-money required>
+            <small class="hint" data-hint="savings_balance"></small><small class="err" data-err="savings_balance"></small></label>
+
+          <label class="field"><span>Property value (₹)</span>
+            <input type="number" name="property_value" min="0" step="1" inputmode="numeric" data-money required placeholder="0 if none">
+            <small class="hint" data-hint="property_value"></small><small class="err" data-err="property_value"></small></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Credit history</legend>
+        <div class="grid">
+          <label class="field"><span>Credit score (300 to 900)</span>
+            <input type="number" name="credit_score" min="300" max="900" step="1" inputmode="numeric" required>
+            <small class="err" data-err="credit_score"></small></label>
+
+          <label class="field"><span>Existing monthly EMI (₹)</span>
+            <input type="number" name="existing_emi" min="0" step="1" inputmode="numeric" data-money required placeholder="0 if none">
+            <small class="hint" data-hint="existing_emi"></small><small class="err" data-err="existing_emi"></small></label>
+
+          <label class="field"><span>Active loans</span>
+            <input type="number" name="existing_loans" min="0" max="20" step="1" inputmode="numeric" required>
+            <small class="err" data-err="existing_loans"></small></label>
+
+          <label class="field"><span>Ever defaulted on a loan?</span>
+            <select name="past_defaults" required>
+              <option value="" disabled selected>Select</option>
+              <option value="0">No</option><option value="1">Yes</option>
+            </select><small class="err" data-err="past_defaults"></small></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>The loan</legend>
+        <div class="grid">
+          <label class="field"><span>Loan amount (₹)</span>
+            <input type="number" name="loan_amount" min="10000" step="1" inputmode="numeric" data-money required>
+            <small class="hint" data-hint="loan_amount"></small><small class="err" data-err="loan_amount"></small></label>
+
+          <label class="field"><span>Loan term</span>
+            <select name="loan_term_months" required>
+              <option value="" disabled selected>Select</option>
+              <option value="12">1 year</option><option value="24">2 years</option>
+              <option value="36">3 years</option><option value="60">5 years</option>
+              <option value="84">7 years</option><option value="120">10 years</option>
+              <option value="180">15 years</option><option value="240">20 years</option>
+              <option value="300">25 years</option><option value="360">30 years</option>
+            </select><small class="err" data-err="loan_term_months"></small></label>
+
+          <label class="field"><span>Interest rate (% per year)</span>
+            <input type="number" name="interest_rate" min="1" max="40" step="0.01" inputmode="decimal" required>
+            <small class="err" data-err="interest_rate"></small></label>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="submit-btn">Check eligibility</button>
+        <p class="form-msg" id="form-msg" role="alert"></p>
+      </div>
+    </form>
+
+    <aside class="side" aria-live="polite">
+      <section class="panel" id="snapshot">
+        <h2>Loan snapshot</h2>
+        <p class="panel-note">Calculated from your entries as you type.</p>
+        <dl class="metrics">
+          <div><dt>Combined monthly income</dt><dd id="m-income">-</dd></div>
+          <div><dt>New loan EMI</dt><dd id="m-emi">-</dd></div>
+          <div><dt>EMIs as share of income</dt><dd id="m-dti">-</dd></div>
+          <div><dt>Loan vs yearly income</dt><dd id="m-lti">-</dd></div>
+          <div><dt>Loan vs property value</dt><dd id="m-ltv">-</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel result" id="result" hidden>
+        <p class="verdict-kicker" id="r-kicker"></p>
+        <h2 class="verdict" id="r-verdict"></h2>
+
+        <div class="meter" role="img" id="r-meter">
+          <div class="meter-track">
+            <div class="meter-fill" id="r-fill"></div>
+            <div class="meter-tick" title="Approval threshold (50%)"></div>
+          </div>
+          <div class="meter-scale"><span>0%</span><span class="tick-label">50% needed</span><span>100%</span></div>
+        </div>
+        <p class="likelihood"><strong id="r-pct"></strong> likelihood of approval, <span id="r-conf"></span></p>
+
+        <h3>What the numbers say</h3>
+        <ul class="signals" id="r-signals"></ul>
+
+        <ul class="notes" id="r-notes"></ul>
+      </section>
+
+      <p class="disclaimer">This tool is for learning. The model was trained on synthetic data, so its result is not a real lending decision.</p>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" id="model-card">Loading model details…</div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
